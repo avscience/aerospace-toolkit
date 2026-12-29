@@ -2,6 +2,17 @@
 
 A Python project for aerospace engineering and scientific computing, maintained by AVScience.
 
+## Standard atmosphere calculator
+
+Calculate temperature, pressure, density, and speed of sound from sea level to 86 km geometric altitude. The model implements the lower layers of the U.S. Standard Atmosphere, 1976.
+
+```text
+uv run --locked python -m aerospace_toolkit 10000
+uv run --locked python -m aerospace_toolkit 10000 --plot
+```
+
+The interactive plot links all four profiles to an altitude slider. See the [standard atmosphere guide](docs/standard-atmosphere.md) for the Python API, altitude conventions, and validation references.
+
 ## Development
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run these commands from the repository root.
@@ -17,9 +28,7 @@ If Windows Application Control blocks uv's virtual environment launcher, run `py
 
 ## Roadmap
 
-The first milestone is an International Standard Atmosphere calculator benchmarked against published reference values, with documented units, a supported altitude range, and interactive plots.
-
-Later modules will cover aerodynamics, flight mechanics, orbital mechanics, aerospace unit conversions, and engineering visualizations.
+Planned modules include aerodynamics, flight mechanics, orbital mechanics, aerospace unit conversions, and engineering visualizations.
 
 ## License
 
