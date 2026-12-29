@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aerospace-toolkit"
+version = "0.1.0"
+description = "Scientific computing tools for aerospace engineering"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["numpy", "scipy", "matplotlib"]
+
+[project.urls]
+Repository = "https://github.com/avscience/aerospace-toolkit"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
