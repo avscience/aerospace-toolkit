@@ -13,6 +13,16 @@ uv run --locked python -m aerospace_toolkit 10000 --plot
 
 The interactive plot links all four profiles to an altitude slider. See the [standard atmosphere guide](docs/standard-atmosphere.md) for the Python API, altitude conventions, and validation references.
 
+## ShadowPass
+
+Simulate a satellite battery through repeated eclipses. Compare solar array power and usable storage, plot charge over time and export a per-orbit CSV.
+
+```text
+uv run --locked python -m aerospace_toolkit.shadowpass --plot
+```
+
+See the [ShadowPass guide](docs/shadowpass.md) for a worked example, Python API and model assumptions.
+
 ## Development
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run these commands from the repository root.
