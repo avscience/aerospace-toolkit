@@ -17,16 +17,19 @@ def plot(rows, solar_w, load_w):
             (row.sunlight_min, solar_w - load_w, row.sunset_wh, False),
             (row.eclipse_min, -load_w, row.end_wh, True),
         ):
+            if not duration:
+                continue
             start = times[-1]
             stop = start + duration / 60
-            if eclipse and duration:
+            if eclipse:
                 dark_spans.append((start, stop - start))
             # Insert the instant of saturation before the flat segment.
             if rate:
                 hit = start + (end - energy[-1]) / rate
                 if hit < stop - 1e-12:
-                    times.append(hit)
-                    energy.append(end)
+                    if hit > start:
+                        times.append(hit)
+                        energy.append(end)
                     if rate < 0:
                         shortages.append((hit, stop - hit))
             times.append(stop)

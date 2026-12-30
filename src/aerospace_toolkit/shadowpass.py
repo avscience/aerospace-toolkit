@@ -3,7 +3,7 @@
 import argparse
 import csv
 from dataclasses import dataclass, fields
-from math import acos, asin, cos, isfinite, pi, radians, sqrt
+from math import acos, asin, cos, isfinite, pi, radians, sqrt, ulp
 from pathlib import Path
 
 EARTH_KM = 6371.0084
@@ -30,7 +30,9 @@ def durations(altitude_km: float, beta_deg: float) -> tuple[float, float]:
     period = 2 * pi * sqrt(radius**3 / MU) / 60
     ratio = EARTH_KM / radius
     beta = radians(abs(beta_deg))
-    if beta >= asin(ratio):
+    # Degree conversion and asin can round in opposite directions at tangency.
+    critical = asin(ratio)
+    if beta >= critical - 4 * ulp(critical):
         return period, 0.0
     half_arc = acos(min(1.0, sqrt(1 - ratio**2) / cos(beta)))
     dark = period * half_arc / pi
@@ -92,7 +94,7 @@ def main(argv=None):
     failure = next((r.orbit for r in rows if r.unmet_wh > 1e-10), None)
     print(f"First shortfall on orbit {failure}" if failure else "Load served throughout simulation")
     if args.plot:
-        from .shadowpass_plot import plot
+        from aerospace_toolkit.shadowpass_plot import plot
         import matplotlib.pyplot as plt
 
         plot(rows, args.solar, args.load)

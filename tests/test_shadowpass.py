@@ -67,12 +67,38 @@ def test_export(tmp_path, capsys):
         main(["--csv", str(path)])
 
 
-def test_plot():
+@pytest.mark.parametrize("beta", [0, 90])
+def test_plot(beta):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from aerospace_toolkit.shadowpass_plot import plot
 
-    fig = plot(simulate(), 20, 14)
+    fig = plot(simulate(beta_deg=beta), 20, 14)
     fig.canvas.draw()
-    assert min(fig.axes[0].lines[0].get_ydata()) == 0
+    line = fig.axes[0].lines[0]
+    assert min(line.get_ydata()) == (20 if beta else 0)
+    times = line.get_xdata()
+    assert all(b > a for a, b in zip(times, times[1:]))
     plt.close(fig)
+
+
+def test_grazing_shadow():
+    # At twice Earth's radius the critical beta angle is 30 degrees.
+    for sign in (-1, 1):
+        assert durations(EARTH_KM, sign * 30)[1] == 0
+        assert durations(EARTH_KM, sign * 29.99999)[1] > 0
+
+
+def test_daytime_deficit():
+    day, night = durations(500, 0)
+    row = simulate(solar_w=0, load_w=60, battery_wh=10, orbits=1)[0]
+    assert row.sunset_wh == row.end_wh == row.spilled_wh == 0
+    assert row.unmet_wh == pytest.approx(day + night - 10)
+
+
+def test_zero_storage():
+    day, night = durations(500, 0)
+    row = simulate(solar_w=30, load_w=10, battery_wh=0, orbits=1)[0]
+    assert row.sunset_wh == row.end_wh == 0
+    assert row.spilled_wh == pytest.approx(20 * day / 60)
+    assert row.unmet_wh == pytest.approx(10 * night / 60)
